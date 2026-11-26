@@ -1,0 +1,60 @@
+.pfp-dropdown-toggle {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    line-height: 1;
+}
+
+.pfp-image {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border: 2px solid #dee2e6;
+}
+
+.status-select {
+    border-width: 1px;
+    font-weight: 600;
+    min-width: 120px;
+}
+
+.role-select {
+    min-width: 120px;
+}
+
+.status-select-active {
+    background-color: #d1f7df;
+    border-color: #89d9a6;
+    color: #0a5a2a;
+}
+
+.status-select-pending {
+    background-color: #ffe8cc;
+    border-color: #ffc078;
+    color: #9a5a00;
+}
+
+.status-select-banned {
+    background-color: #ffd6d6;
+    border-color: #ffa8a8;
+    color: #8d1010;
+}
+
+.status-select-expired {
+    background-color: #fff4cc;
+    border-color: #ffe066;
+    color: #7a6500;
+}
+
+.status-select-default {
+    background-color: #e9ecef;
+    border-color: #ced4da;
+    color: #343a40;
+}
+
+@media (max-width: 576px) {
+    .pfp-image {
+        width: 34px;
+        height: 34px;
+    }
+}

@@ -1,0 +1,117 @@
+services:
+  # PHP web
+  web:
+    build:
+      context: ./web
+    container_name: cf-ddns-web
+    restart: unless-stopped
+    logging:  # maximum 5mb / logfile
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "1"
+    volumes:
+      - ./web/src:/var/www/html
+    # külső port -> belső port
+    ports:
+      - "8000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cf-ddns-network
+
+
+  # Mariadb
+  db:
+    image: mariadb:11.4
+    container_name: cf-ddns-db
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "1"
+    command:
+      - --innodb-buffer-pool-size=32M
+      - --aria-pagecache-buffer-size=8M
+      - --key-buffer-size=64K
+      - --max-connections=20
+      - --table-open-cache=128
+      - --tmp-table-size=8M
+      - --max-heap-table-size=8M
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: cf_dns_db
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    ports:
+      - "3307:3306"
+    volumes:
+      - type: bind
+        source: ./mariadb_data
+        target: /var/lib/mysql
+      - type: bind
+        source: ./database.sql
+        target: /docker-entrypoint-initdb.d/01-database.sql
+        read_only: true
+    networks:
+      - cf-ddns-network
+
+  # MySQL config: (eredetileg ez volt, de a mariadb optimalizaltabb)
+  # db:
+  #   image: mysql:8.0
+  #   container_name: cf-ddns-db
+  #   restart: unless-stopped
+  #   command:
+  #     - --innodb-buffer-pool-size=64M
+  #     - --max-connections=20
+  #     - --performance-schema=OFF
+  #     - --table-open-cache=200
+  #     - --tmp-table-size=16M
+  #     - --max-heap-table-size=16M
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
+  #     MYSQL_DATABASE: cf_dns_db
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 20
+  #     start_period: 15s
+  #   ports:
+  #     - "3307:3306"
+  #   volumes:
+  #     - type: bind
+  #       source: ./mysql_data
+  #       target: /var/lib/mysql
+  #   networks:
+  #     - cf-ddns-network
+
+  # Nodejs
+  worker:
+    build:
+      context: ./worker
+    container_name: cf-ddns-worker
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "1"
+    volumes:
+      - ./worker:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cf-ddns-network
+
+networks:
+  cf-ddns-network:
+    driver: bridge

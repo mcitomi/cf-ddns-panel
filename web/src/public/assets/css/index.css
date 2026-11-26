@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Anta&display=swap');
+
+:root {
+    --app-bg: #f8f9fa;
+    --app-text: #212529;
+    --app-muted: #6c757d;
+    --app-avatar-border: #dee2e6;
+    color-scheme: light;
+}
+
+html[data-bs-theme="dark"] {
+    --app-bg: #121418;
+    --app-text: #e9ecef;
+    --app-muted: #adb5bd;
+    --app-avatar-border: #495057;
+    color-scheme: dark;
+}
+
+body {
+    font-family: 'Anta', sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    background-color: var(--app-bg);
+    color: var(--app-text);
+}
+
+.text-secondary {
+    color: var(--app-muted) !important;
+}
+
+.pfp-dropdown-toggle {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    line-height: 1;
+}
+
+.pfp-image {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border: 2px solid var(--app-avatar-border);
+}
+
+.cf-proxy-img {
+    width: 34px;
+    height: 34px;
+}
+
+.dns-record-col {
+    width: 260px;
+    min-width: 260px;
+}
+
+@media (max-width: 576px) {
+    .pfp-image {
+        width: 34px;
+        height: 34px;
+    }
+}

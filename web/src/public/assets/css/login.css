@@ -1,0 +1,11 @@
+.login-container {
+    max-width: 420px;
+}
+
+.form-row {
+    margin-bottom: 0.75rem;
+}
+
+.error-text {
+    color: #dc3545;
+}
