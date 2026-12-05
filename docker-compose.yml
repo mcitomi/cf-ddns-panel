@@ -12,6 +12,12 @@ services:
         max-file: "1"
     volumes:
       - ./web/src:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-cf_dns_db}
     # külső port -> belső port
     ports:
       - "8000:80"
@@ -41,16 +47,16 @@ services:
       - --tmp-table-size=8M
       - --max-heap-table-size=8M
     environment:
-      MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: cf_dns_db
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_NAME:-cf_dns_db}
+      MARIADB_USER: ${DB_USER:?Set DB_USER in .env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 15s
-    ports:
-      - "3307:3306"
     volumes:
       - type: bind
         source: ./mariadb_data
@@ -61,36 +67,6 @@ services:
         read_only: true
     networks:
       - cf-ddns-network
-
-  # MySQL config: (eredetileg ez volt, de a mariadb optimalizaltabb)
-  # db:
-  #   image: mysql:8.0
-  #   container_name: cf-ddns-db
-  #   restart: unless-stopped
-  #   command:
-  #     - --innodb-buffer-pool-size=64M
-  #     - --max-connections=20
-  #     - --performance-schema=OFF
-  #     - --table-open-cache=200
-  #     - --tmp-table-size=16M
-  #     - --max-heap-table-size=16M
-  #   environment:
-  #     MYSQL_ROOT_PASSWORD: root
-  #     MYSQL_DATABASE: cf_dns_db
-  #   healthcheck:
-  #     test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
-  #     interval: 5s
-  #     timeout: 5s
-  #     retries: 20
-  #     start_period: 15s
-  #   ports:
-  #     - "3307:3306"
-  #   volumes:
-  #     - type: bind
-  #       source: ./mysql_data
-  #       target: /var/lib/mysql
-  #   networks:
-  #     - cf-ddns-network
 
   # Nodejs
   worker:
@@ -106,6 +82,12 @@ services:
     volumes:
       - ./worker:/usr/src/app
       - /usr/src/app/node_modules
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-cf_dns_db}
     depends_on:
       db:
         condition: service_healthy
